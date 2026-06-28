@@ -79,7 +79,7 @@ export default function SignagePage() {
           .sort((a, b) => b.total - a.total);
 
         // 競技会方式の順位付け
-        let lastScore = null;
+        let lastScore: number | null = null;
         let lastRank = 0;
         let index = 0;
 
