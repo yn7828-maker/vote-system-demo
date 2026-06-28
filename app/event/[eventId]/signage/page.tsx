@@ -14,7 +14,13 @@ import {
 } from "firebase/firestore";
 
 export default function SignagePage() {
-  const { eventId } = useParams();
+  const params = useParams();
+
+  // 🔥 eventId を string に強制変換（Vercel の型エラー対策）
+  const eventId = Array.isArray(params.eventId)
+    ? params.eventId[0]
+    : params.eventId ?? "";
+
   const [eventTitle, setEventTitle] = useState("");
   const [worksMap, setWorksMap] = useState<Record<string, string>>({});
   const [results, setResults] = useState<any[]>([]);
@@ -23,6 +29,7 @@ export default function SignagePage() {
 
   // イベントタイトル取得
   const loadEvent = async () => {
+    if (!eventId) return;
     const snap = await getDoc(doc(db, "events", eventId));
     if (snap.exists()) {
       setEventTitle(snap.data().title || "");
@@ -31,6 +38,7 @@ export default function SignagePage() {
 
   // 作品一覧を読み込む
   const loadWorks = async () => {
+    if (!eventId) return;
     const snap = await getDocs(
       query(
         collection(db, `events/${eventId}/works`),
@@ -48,6 +56,8 @@ export default function SignagePage() {
 
   // 投票をリアルタイム購読
   const subscribeVotes = () => {
+    if (!eventId) return;
+
     if (unsubscribeRef.current) {
       unsubscribeRef.current();
     }
